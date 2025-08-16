@@ -1,29 +1,29 @@
-const path = require('path');
+const path = require("path");
 
 module.exports = {
-  target: 'web',
-  entry: './src/webview/index.tsx',
+  target: "web",
+  entry: "./src/webview/index.tsx",
   output: {
-    path: path.resolve(__dirname, 'out', 'webview'),
-    filename: 'index.js',
+    path: path.resolve(__dirname, "out", "webview"),
+    filename: "index.js",
   },
   resolve: {
-    extensions: ['.ts', '.tsx', '.js', '.jsx'],
+    extensions: [".ts", ".tsx", ".js", ".jsx"],
   },
   module: {
     rules: [
       {
         test: /\.tsx?$/,
-        use: 'ts-loader',
+        use: "ts-loader",
         exclude: /node_modules/,
       },
       {
         test: /\.css$/,
-        use: ['style-loader', 'css-loader'],
+        use: ["style-loader", "css-loader"],
       },
     ],
   },
   externals: {
-    vscode: 'commonjs vscode',
+    vscode: "commonjs vscode",
   },
 };

@@ -55,7 +55,7 @@ This guide will walk you through testing the Kaa Extension functionality.
 1. In the post form, type more than 280 characters
 2. Observe the character counter behavior:
    - Normal: Black text
-   - Warning (≤20 chars left): Orange text  
+   - Warning (≤20 chars left): Orange text
    - Error (>280 chars): Red text
    - Submit button should be disabled when over limit
 
@@ -97,7 +97,7 @@ This guide will walk you through testing the Kaa Extension functionality.
 ✅ **Character Counter**: Real-time counting with visual feedback  
 ✅ **Error Handling**: Graceful handling of API errors and rate limits  
 ✅ **Security**: Secure storage of credentials using VS Code SecretStorage  
-✅ **User Experience**: Modern, responsive UI that integrates with VS Code theme  
+✅ **User Experience**: Modern, responsive UI that integrates with VS Code theme
 
 ## Next Steps
 

@@ -70,6 +70,7 @@ The extension provides three main commands:
 ### Character Counter
 
 The interface includes a character counter that:
+
 - Shows current character count out of 280
 - Changes color to warn when approaching the limit
 - Prevents posting when over the limit
@@ -140,6 +141,7 @@ npm run test
 ### Debug Mode
 
 To enable debug logging:
+
 1. Open VS Code settings
 2. Search for "Kaa" or "kaa"
 3. Enable debug logging options
@@ -174,6 +176,7 @@ If you encounter any issues or have questions:
 ## Changelog
 
 ### Version 1.0.0
+
 - Initial release
 - Basic authentication with X API
 - Post creation interface

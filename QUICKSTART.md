@@ -35,7 +35,7 @@ npm run dev
 ## Commands Available
 
 - `kaa.signIn` - Authenticate with X API
-- `kaa.createPost` - Open post creation interface  
+- `kaa.createPost` - Open post creation interface
 - `kaa.signOut` - Clear stored credentials
 
 ## Project Structure

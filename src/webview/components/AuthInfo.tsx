@@ -1,5 +1,5 @@
-import React from 'react';
-import { XUser, WebviewMessage } from '../../types';
+import React from "react";
+import { XUser, WebviewMessage } from "../../types";
 
 interface AuthInfoProps {
   user: XUser;
@@ -9,7 +9,7 @@ interface AuthInfoProps {
 export const AuthInfo: React.FC<AuthInfoProps> = ({ user, onSignOut }) => {
   const handleSignOut = () => {
     onSignOut({
-      type: 'signOut'
+      type: "signOut",
     });
   };
 
@@ -17,10 +17,7 @@ export const AuthInfo: React.FC<AuthInfoProps> = ({ user, onSignOut }) => {
     <div className="auth-info">
       <h3>Welcome, {user.name}!</h3>
       <p>@{user.username}</p>
-      <button
-        className="sign-out-btn"
-        onClick={handleSignOut}
-      >
+      <button className="sign-out-btn" onClick={handleSignOut}>
         Sign Out
       </button>
     </div>

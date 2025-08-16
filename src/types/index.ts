@@ -36,16 +36,16 @@ export interface XApiError {
 export interface AuthenticationState {
   isAuthenticated: boolean;
   user?: XUser;
-  apiKey?: string;
+  accessToken?: string;
 }
 
 export interface WebviewMessage {
-  type: 'createPost' | 'signOut' | 'getAuthState';
+  type: "createPost" | "signOut" | "getAuthState";
   payload?: any;
 }
 
 export interface WebviewResponse {
-  type: 'postCreated' | 'postError' | 'authState' | 'signOutSuccess';
+  type: "postCreated" | "postError" | "authState" | "signOutSuccess";
   payload?: any;
   error?: string;
 }

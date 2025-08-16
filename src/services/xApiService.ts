@@ -1,17 +1,22 @@
-import axios, { AxiosInstance, AxiosResponse } from 'axios';
-import { XUser, CreatePostRequest, CreatePostResponse, XApiError } from '../types';
+import axios, { AxiosInstance, AxiosResponse } from "axios";
+import {
+  XUser,
+  CreatePostRequest,
+  CreatePostResponse,
+  XApiError,
+} from "../types";
 
 export class XApiService {
   private api: AxiosInstance;
-  private apiKey: string;
+  private accessToken: string;
 
-  constructor(apiKey: string) {
-    this.apiKey = apiKey;
+  constructor(accessToken: string) {
+    this.accessToken = accessToken;
     this.api = axios.create({
-      baseURL: 'https://api.twitter.com',
+      baseURL: "https://api.x.com",
       headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
       },
     });
 
@@ -26,32 +31,8 @@ export class XApiService {
           }
         }
         throw error;
-      }
+      },
     );
-  }
-
-  /**
-   * Validate the API key by fetching the current user's profile
-   */
-  async validateApiKey(): Promise<XUser> {
-    try {
-      const response = await this.api.get('/2/users/me', {
-        params: {
-          'user.fields': 'id,username,name,profile_image_url',
-        },
-      });
-      
-      return response.data.data;
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        if (error.response?.status === 401) {
-          throw new Error('Invalid API key. Please check your credentials.');
-        } else if (error.response?.status === 429) {
-          throw new Error('Rate limit exceeded. Please try again later.');
-        }
-      }
-      throw new Error('Failed to validate API key. Please check your internet connection.');
-    }
   }
 
   /**
@@ -60,32 +41,46 @@ export class XApiService {
   async createPost(text: string): Promise<CreatePostResponse> {
     try {
       const postData: CreatePostRequest = { text };
-      
-      const response = await this.api.post('/2/tweets', postData);
-      
+      const response = await this.api.post("/2/tweets", postData);
       return response.data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 400) {
-          throw new Error('Invalid post content. Please check your text.');
+          throw new Error("Invalid post content. Please check your text.");
         } else if (error.response?.status === 401) {
-          throw new Error('Authentication failed. Please sign in again.');
+          throw new Error("Authentication failed. Please sign in again.");
         } else if (error.response?.status === 429) {
-          const retryAfter = error.response.headers['retry-after'];
-          const message = retryAfter 
+          const retryAfter = error.response.headers["retry-after"];
+          const message = retryAfter
             ? `Rate limit exceeded. Please try again in ${retryAfter} seconds.`
-            : 'Rate limit exceeded. Please try again later.';
+            : "Rate limit exceeded. Please try again later.";
           throw new Error(message);
         }
       }
-      throw new Error('Failed to create post. Please try again.');
+      throw new Error("Failed to create post. Please try again.");
     }
   }
 
   /**
-   * Get the current API key
+   * Fetch the current user's profile using the access token
    */
-  getApiKey(): string {
-    return this.apiKey;
+  async getMe(): Promise<XUser> {
+    try {
+      const response = await this.api.get("/2/users/me", {
+        params: {
+          "user.fields": "id,username,name,profile_image_url",
+        },
+      });
+      return response.data.data;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          throw new Error(
+            "Invalid or expired access token. Please sign in again.",
+          );
+        }
+      }
+      throw new Error("Failed to fetch user profile.");
+    }
   }
 }

@@ -1,23 +1,26 @@
-import React, { useState } from 'react';
-import { WebviewMessage } from '../../types';
+import React, { useState } from "react";
+import { WebviewMessage } from "../../types";
 
 interface PostFormProps {
   onSubmit: (message: WebviewMessage) => void;
   isSubmitting: boolean;
 }
 
-export const PostForm: React.FC<PostFormProps> = ({ onSubmit, isSubmitting }) => {
-  const [text, setText] = useState('');
+export const PostForm: React.FC<PostFormProps> = ({
+  onSubmit,
+  isSubmitting,
+}) => {
+  const [text, setText] = useState("");
   const maxLength = 280;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (text.trim() && !isSubmitting) {
       onSubmit({
-        type: 'createPost',
-        payload: { text: text.trim() }
+        type: "createPost",
+        payload: { text: text.trim() },
       });
-      setText('');
+      setText("");
     }
   };
 
@@ -30,12 +33,13 @@ export const PostForm: React.FC<PostFormProps> = ({ onSubmit, isSubmitting }) =>
 
   const getCharCountClass = () => {
     const remaining = maxLength - text.length;
-    if (remaining <= 20) return 'warning';
-    if (remaining <= 0) return 'error';
-    return '';
+    if (remaining <= 20) return "warning";
+    if (remaining <= 0) return "error";
+    return "";
   };
 
-  const canSubmit = text.trim().length > 0 && text.length <= maxLength && !isSubmitting;
+  const canSubmit =
+    text.trim().length > 0 && text.length <= maxLength && !isSubmitting;
 
   return (
     <form onSubmit={handleSubmit} className="post-form">
@@ -52,13 +56,9 @@ export const PostForm: React.FC<PostFormProps> = ({ onSubmit, isSubmitting }) =>
           {text.length}/{maxLength}
         </div>
       </div>
-      
-      <button
-        type="submit"
-        className="submit-btn"
-        disabled={!canSubmit}
-      >
-        {isSubmitting ? 'Posting...' : 'Post to X'}
+
+      <button type="submit" className="submit-btn" disabled={!canSubmit}>
+        {isSubmitting ? "Posting..." : "Post to X"}
       </button>
     </form>
   );

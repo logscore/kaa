@@ -36,11 +36,12 @@
 ✅ **Commands Available**: All three commands show in Command Palette  
 ✅ **Authentication Flow**: Sign in prompts for API key  
 ✅ **Post Interface**: Create Post opens webview panel  
-✅ **Error Handling**: Graceful handling of invalid states  
+✅ **Error Handling**: Graceful handling of invalid states
 
 ## Troubleshooting
 
 If commands don't appear:
+
 - Check the Developer Console for errors
 - Verify `npm run dev` completed successfully
 - Ensure you're in the Extension Development Host window
@@ -49,6 +50,7 @@ If commands don't appear:
 ## Next Steps
 
 Once basic functionality is confirmed:
+
 1. Get a real X API key from developer.twitter.com
 2. Test full authentication flow
 3. Test actual post creation
