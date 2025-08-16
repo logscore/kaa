@@ -48,11 +48,22 @@
         }
       ]
     },
-    "views": {
-      "explorer": [
+    "viewsContainers": {
+      "activitybar": [
         {
+          "id": "kaaSidebar",
+          "title": "Kaa",
+          "icon": "media/mouth.png"
+        }
+      ]
+    },
+    "views": {
+      "kaaSidebar": [
+        {
+          "icon": "media/mouth.png",
           "id": "kaaView",
-          "name": "Kaa"
+          "name": "Kaa",
+          "type": "webview"
         }
       ]
     },
@@ -77,12 +88,10 @@
   },
   "dependencies": {
     "axios": "^1.7.2",
-    "prettier": "^3.6.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
-    "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
@@ -90,9 +99,9 @@
     "@typescript-eslint/eslint-plugin": "^8.39.0",
     "@typescript-eslint/parser": "^8.39.0",
     "@vscode/test-cli": "^0.0.11",
-    "@vscode/test-electron": "^2.5.2",
     "css-loader": "^6.8.1",
     "eslint": "^9.32.0",
+    "knip": "^5.62.0",
     "style-loader": "^3.3.3",
     "ts-loader": "^9.5.1",
     "typescript": "^5.9.2",

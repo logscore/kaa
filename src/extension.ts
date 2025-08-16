@@ -20,6 +20,13 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
     this._authService = authService;
   }
 
+  // Method to refresh the webview
+  public refreshWebview() {
+    if (this._view) {
+      this._view.webview.postMessage({ type: "refresh" });
+    }
+  }
+
   resolveWebviewView(
     webviewView: vscode.WebviewView,
     context: vscode.WebviewViewResolveContext,
@@ -45,6 +52,7 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
           message,
           webviewView.webview,
           this._authService,
+          this,
         );
       } catch (error) {
         console.error("Error handling webview message:", error);
@@ -59,11 +67,21 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
 
 export function activate(context: vscode.ExtensionContext) {
   try {
+    // Initialize services
+    const authService = new AuthService(context);
+
+    // Function to update authentication context
+    const updateAuthContext = async () => {
+      const isAuthenticated = await authService.isAuthenticated();
+      vscode.commands.executeCommand(
+        "setContext",
+        "kaa.isAuthenticated",
+        isAuthenticated,
+      );
+    };
+
     // Register sidebar view provider FIRST
-    const kaaSidebarProvider = new KaaSidebarViewProvider(
-      context,
-      new AuthService(context),
-    );
+    const kaaSidebarProvider = new KaaSidebarViewProvider(context, authService);
     context.subscriptions.push(
       vscode.window.registerWebviewViewProvider(
         KaaSidebarViewProvider.viewType,
@@ -74,8 +92,8 @@ export function activate(context: vscode.ExtensionContext) {
     console.log("Kaa - Extension is now active!");
     vscode.window.showInformationMessage("Kaa Extension is now active!");
 
-    // Initialize services
-    const authService = new AuthService(context);
+    // Set initial authentication context
+    updateAuthContext();
     console.log("AuthService initialized successfully");
 
     // Register commands
@@ -108,7 +126,9 @@ export function activate(context: vscode.ExtensionContext) {
                 vscode.window.showInformationMessage(
                   `Successfully signed in as @${user.username}!`,
                 );
-                // Refresh the webview to show authenticated state
+                // Update authentication context and refresh webview
+                await updateAuthContext();
+                kaaSidebarProvider.refreshWebview();
                 vscode.commands.executeCommand("logscore.kaa.createPost");
               } catch (error) {
                 const errorMessage =
@@ -181,6 +201,9 @@ export function activate(context: vscode.ExtensionContext) {
           if (result === confirm) {
             await authService.signOut();
             vscode.window.showInformationMessage("Successfully signed out.");
+            // Update authentication context and refresh webview
+            await updateAuthContext();
+            kaaSidebarProvider.refreshWebview();
           }
         } catch (error) {
           console.error("Error in sign out command:", error);
@@ -243,142 +266,31 @@ function getWebviewContent(
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kaa - Kaa</title>
+    <title>Kaa - Yap and Ship</title>
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             margin: 0;
-            padding: 20px;
+            padding: 0;
             background-color: var(--vscode-editor-background);
             color: var(--vscode-editor-foreground);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
+        #app {
+            min-height: 100vh;
         }
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .header h1 {
-            margin: 0;
-            color: var(--vscode-textLink-foreground);
-        }
-        .post-form {
-            background: var(--vscode-input-background);
-            border: 1px solid var(--vscode-input-border);
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-        .form-group {
-            margin-bottom: 20px;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-        .form-group textarea {
-            width: 100%;
-            min-height: 120px;
-            padding: 12px;
-            border: 1px solid var(--vscode-input-border);
-            border-radius: 4px;
-            background: var(--vscode-input-background);
-            color: var(--vscode-input-foreground);
-            font-family: inherit;
-            font-size: 14px;
-            resize: vertical;
-            box-sizing: border-box;
-        }
-        .form-group textarea:focus {
-            outline: none;
-            border-color: var(--vscode-focusBorder);
-        }
-        .char-count {
-            text-align: right;
-            font-size: 12px;
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
             color: var(--vscode-descriptionForeground);
-            margin-top: 4px;
-        }
-        .char-count.warning {
-            color: #f39c12;
-        }
-        .char-count.error {
-            color: #e74c3c;
-        }
-        .submit-btn {
-            background: var(--vscode-button-background);
-            color: var(--vscode-button-foreground);
-            border: none;
-            padding: 12px 24px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        .submit-btn:hover {
-            background: var(--vscode-button-hoverBackground);
-        }
-        .submit-btn:disabled {
-            background: var(--vscode-button-secondaryBackground);
-            color: var(--vscode-button-secondaryForeground);
-            cursor: not-allowed;
-        }
-        .status {
-            margin-top: 20px;
-            padding: 12px;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-        .status.success {
-            background: var(--vscode-notificationsInfoBackground);
-            color: var(--vscode-notificationsInfoForeground);
-            border: 1px solid var(--vscode-notificationsInfoBorder);
-        }
-        .status.error {
-            background: var(--vscode-notificationsErrorBackground);
-            color: var(--vscode-notificationsErrorForeground);
-            border: 1px solid var(--vscode-notificationsErrorBorder);
-        }
-        .auth-info {
-            text-align: center;
-            padding: 20px;
-            background: var(--vscode-input-background);
-            border: 1px solid var(--vscode-input-border);
-            border-radius: 8px;
-        }
-        .sign-out-btn {
-            background: var(--vscode-button-secondaryBackground);
-            color: var(--vscode-button-secondaryForeground);
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-size: 12px;
-            cursor: pointer;
-            margin-top: 10px;
-        }
-        .sign-out-btn:hover {
-            background: var(--vscode-button-secondaryHoverBackground);
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🐦 Kaa - Kaa</h1>
-            <p>Share your thoughts directly from VS Code</p>
-        </div>
-        
-        <div id="app">
-            <div class="auth-info">
-                <p>Loading...</p>
-            </div>
-        </div>
+    <div id="app">
+        <div class="loading">Loading Kaa...</div>
     </div>
-
     <script src="${scriptUri}"></script>
 </body>
 </html>`;
@@ -388,13 +300,14 @@ async function handleWebviewMessage(
   message: any,
   webview: vscode.Webview,
   authService: AuthService,
+  provider?: KaaSidebarViewProvider,
 ): Promise<void> {
   switch (message.type) {
     case "createPost":
       await handleCreatePost(message.payload, webview, authService);
       break;
     case "signOut":
-      await handleSignOut(webview, authService);
+      await handleSignOut(webview, authService, provider);
       break;
     case "getAuthState":
       await handleGetAuthState(webview, authService);
@@ -436,6 +349,7 @@ async function handleCreatePost(
 async function handleSignOut(
   webview: vscode.Webview,
   authService: AuthService,
+  provider?: KaaSidebarViewProvider,
 ): Promise<void> {
   try {
     await authService.signOut();
@@ -459,10 +373,18 @@ async function handleGetAuthState(
 ): Promise<void> {
   try {
     const authState = await authService.getAuthenticationState();
-    webview.postMessage({
-      type: "authState",
-      payload: authState,
-    });
+    if (authState.isAuthenticated) {
+      const user = await authService.getCurrentUser();
+      webview.postMessage({
+        type: "authState",
+        payload: { ...authState, user },
+      });
+    } else {
+      webview.postMessage({
+        type: "authState",
+        payload: { isAuthenticated: false },
+      });
+    }
   } catch (error) {
     console.error("Error getting auth state:", error);
     webview.postMessage({

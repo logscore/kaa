@@ -1,0 +1,110 @@
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: var(--vscode-editor-background);
+  color: var(--vscode-editor-foreground);
+}
+
+.post-composer {
+  padding: 16px;
+  background-color: var(--vscode-editor-background);
+  border-radius: 8px;
+}
+
+.composer-header h2 {
+  margin: 0 0 16px 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--vscode-editor-foreground);
+}
+
+.composer-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.post-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border: 1px solid var(--vscode-input-border);
+  border-radius: 8px;
+  background-color: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.post-textarea:focus {
+  border-color: var(--vscode-focusBorder);
+  box-shadow: 0 0 0 1px var(--vscode-focusBorder);
+}
+
+.post-textarea::placeholder {
+  color: var(--vscode-input-placeholderForeground);
+  opacity: 1;
+}
+
+.composer-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.char-count {
+  display: flex;
+  align-items: center;
+}
+
+.count {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--vscode-descriptionForeground);
+  transition: color 0.2s ease;
+}
+
+.count.warning {
+  color: #f59e0b;
+}
+
+.count.over-limit {
+  color: #ef4444;
+}
+
+.post-button {
+  background-color: #1d9bf0;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 8px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+  min-width: 76px;
+}
+
+.post-button:hover:not(.disabled) {
+  background-color: #1a8cd8;
+}
+
+.post-button.disabled {
+  background-color: #536471;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.post-button:focus {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 3px;
+}
