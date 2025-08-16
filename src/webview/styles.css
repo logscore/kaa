@@ -7,6 +7,21 @@ body {
   color: var(--vscode-editor-foreground);
 }
 
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+}
+
+.unauthenticated-view .logo {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 1rem;
+  filter: brightness(0) invert(1);
+}
+
 .post-composer {
   padding: 16px;
   background-color: var(--vscode-editor-background);

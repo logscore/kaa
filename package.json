@@ -4,32 +4,36 @@
   "description": "X in your IDE so you can yap and ship at the same time",
   "version": "1.0.0",
   "publisher": "logscore",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
   "engines": {
-    "vscode": "^1.76.0"
+    "vscode": "^1.100.0"
   },
   "categories": [
     "Other"
   ],
   "main": "./out/extension.js",
-  "activationEvents": [
-    "*"
-  ],
   "contributes": {
     "commands": [
       {
         "command": "logscore.kaa.signIn",
-        "title": "Kaa: Sign In",
-        "category": "Kaa"
+        "title": "Sign In",
+        "category": "Kaa",
+        "icon": "$(sign-in)"
       },
       {
         "command": "logscore.kaa.createPost",
-        "title": "Kaa: Create Post",
+        "title": "Create Post",
         "category": "Kaa"
       },
       {
         "command": "logscore.kaa.signOut",
-        "title": "Kaa: Sign Out",
-        "category": "Kaa"
+        "title": "Sign Out",
+        "category": "Kaa",
+        "icon": "$(sign-out)"
       }
     ],
     "menus": {
@@ -46,6 +50,20 @@
           "command": "logscore.kaa.signOut",
           "when": "kaa.isAuthenticated"
         }
+      ],
+      "view/title": [
+        {
+          "command": "logscore.kaa.signIn",
+          "when": "!kaa.isAuthenticated",
+          "group": "navigation",
+          "icon": "$(sign-in)"
+        },
+        {
+          "command": "logscore.kaa.signOut",
+          "when": "kaa.isAuthenticated",
+          "group": "navigation",
+          "icon": "$(sign-out)"
+        }
       ]
     },
     "viewsContainers": {
@@ -53,14 +71,14 @@
         {
           "id": "kaaSidebar",
           "title": "Kaa",
-          "icon": "media/mouth.png"
+          "icon": "media/logo.svg"
         }
       ]
     },
     "views": {
       "kaaSidebar": [
         {
-          "icon": "media/mouth.png",
+          "icon": "media/logo.svg",
           "id": "kaaView",
           "name": "Kaa",
           "type": "webview"
@@ -102,7 +120,7 @@
     "css-loader": "^6.8.1",
     "eslint": "^9.32.0",
     "knip": "^5.62.0",
-    "style-loader": "^3.3.3",
+    "mini-css-extract-plugin": "^2.9.4",
     "ts-loader": "^9.5.1",
     "typescript": "^5.9.2",
     "webpack": "^5.89.0",

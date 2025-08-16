@@ -33,11 +33,11 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
     _token: vscode.CancellationToken,
   ) {
     this._view = webviewView;
-    console.log("KaaSidebarViewProvider: resolveWebviewView called.");
     webviewView.webview.options = {
       enableScripts: true,
       localResourceRoots: [
         vscode.Uri.joinPath(this._context.extensionUri, "out", "webview"),
+        vscode.Uri.joinPath(this._context.extensionUri, "media"),
       ],
     };
     const webviewContent = getWebviewContent(
@@ -45,7 +45,6 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
       this._context.extensionUri,
     );
     webviewView.webview.html = webviewContent;
-    console.log("KaaSidebarViewProvider: Webview HTML set.");
     webviewView.webview.onDidReceiveMessage(async (message) => {
       try {
         await handleWebviewMessage(
@@ -89,12 +88,8 @@ export function activate(context: vscode.ExtensionContext) {
       ),
     );
 
-    console.log("Kaa - Extension is now active!");
-    vscode.window.showInformationMessage("Kaa Extension is now active!");
-
     // Set initial authentication context
     updateAuthContext();
-    console.log("AuthService initialized successfully");
 
     // Register commands
     const signInCommand = vscode.commands.registerCommand(
@@ -235,12 +230,6 @@ export function activate(context: vscode.ExtensionContext) {
         },
       }),
     );
-
-    // Show welcome message
-    vscode.window.showInformationMessage(
-      "Kaa Extension is now active! Use Command Palette to get started.",
-    );
-    console.log("All commands registered successfully");
   } catch (error) {
     console.error("Error in activate function:", error);
     vscode.window.showErrorMessage(
@@ -260,6 +249,12 @@ function getWebviewContent(
   const scriptUri = webview.asWebviewUri(
     vscode.Uri.joinPath(extensionUri, "out", "webview", "index.js"),
   );
+  const styleUri = webview.asWebviewUri(
+    vscode.Uri.joinPath(extensionUri, "out", "webview", "styles.css"),
+  );
+  const logoUri = webview.asWebviewUri(
+    vscode.Uri.joinPath(extensionUri, "media", "logo.svg"),
+  );
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -267,30 +262,10 @@ function getWebviewContent(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kaa - Yap and Ship</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--vscode-editor-background);
-            color: var(--vscode-editor-foreground);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-        #app {
-            min-height: 100vh;
-        }
-        .loading {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 200px;
-            color: var(--vscode-descriptionForeground);
-        }
-    </style>
+    <link href="${styleUri}" rel="stylesheet" />
 </head>
 <body>
-    <div id="app">
-        <div class="loading">Loading Kaa...</div>
-    </div>
+    <div id="app" data-logo-uri="${logoUri}"></div>
     <script src="${scriptUri}"></script>
 </body>
 </html>`;
@@ -311,6 +286,9 @@ async function handleWebviewMessage(
       break;
     case "getAuthState":
       await handleGetAuthState(webview, authService);
+      break;
+    case "signIn":
+      vscode.commands.executeCommand("logscore.kaa.signIn");
       break;
     default:
       console.warn("Unknown message type:", message.type);

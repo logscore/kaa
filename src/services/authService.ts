@@ -7,8 +7,6 @@ import crypto from "crypto";
 
 // Placeholders for OAuth 2.0 credentials
 const OAUTH_CLIENT_ID = "aTREZFZuR3VyeEl0dXpwTTBXb1I6MTpjaQ";
-const OAUTH_CLIENT_SECRET =
-  "B_TZiGzdILIkXQQy2mPMGEyaZF4dqqPLX436iF-rpSbzO0WvMh";
 const OAUTH_REDIRECT_URI = "vscode://logscore.kaa/callback";
 const OAUTH_SCOPES =
   "tweet.read tweet.write users.read follows.read follows.write offline.access";
@@ -63,9 +61,6 @@ export class AuthService {
     // 5. Exchange code for access/refresh token
     let tokenResponse;
     try {
-      const basicAuth = Buffer.from(
-        `${OAUTH_CLIENT_ID}:${OAUTH_CLIENT_SECRET}`,
-      ).toString("base64");
       tokenResponse = await axios.post(
         OAUTH_TOKEN_URL,
         new URLSearchParams({
@@ -78,7 +73,6 @@ export class AuthService {
         {
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
-            Authorization: `Basic ${basicAuth}`,
           },
         },
       );

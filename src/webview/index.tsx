@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import "./styles.css";
 
 interface UserProfile {
@@ -8,48 +8,94 @@ interface UserProfile {
   profile_image_url?: string;
 }
 
+interface VsCodeApi {
+  postMessage: (message: any) => void;
+}
+
+const vscode = (window as any).acquireVsCodeApi() as VsCodeApi;
+
+const appRoot = document.getElementById("app");
+const logoUri = appRoot?.dataset.logoUri || "";
+
 const App: React.FC = () => {
   const [text, setText] = useState("");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
   const maxChars = 280;
   const remainingChars = maxChars - text.length;
   const isOverLimit = remainingChars < 0;
   const isEmpty = text.trim().length === 0;
 
+  // Get authentication state from VS Code
+  const getAuthState = () => {
+    vscode.postMessage({ type: "getAuthState" });
+  };
+
+  useEffect(() => {
+    getAuthState(); // initial load
+
+    const handleMessage = (event: MessageEvent) => {
+      const message = event.data;
+      switch (message.type) {
+        case "authState":
+          setIsAuthenticated(message.payload.isAuthenticated);
+          setUserProfile(message.payload.user);
+          break;
+        case "postCreated":
+          setText(""); // Clear text on successful post
+          break;
+        case "postError":
+          alert(message.error); // Show error to user
+          break;
+        case "refresh":
+          getAuthState(); // Refresh auth state
+          break;
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, []);
+
   const handlePost = () => {
     if (isEmpty || isOverLimit) return;
 
-    // Send message to extension
-    const vscode = (window as any).acquireVsCodeApi();
     vscode.postMessage({
       type: "createPost",
       payload: { text: text.trim() },
     });
-
-    setText("");
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleSignIn = () => {
+    vscode.postMessage({ type: "signIn" });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
       handlePost();
     }
   };
 
+  if (!isAuthenticated) {
+    return (
+      <div className="container">
+        <div className="unauthenticated-view">
+          <img src={logoUri} alt="Kaa Logo" className="logo" />
+          <h1>Welcome to Kaa</h1>
+          <p>Yap and ship at the same time.</p>
+          <button className="post-button" onClick={handleSignIn}>
+            Sign In with X
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="post-composer">
-      <div className="composer-header">
-        <h2>Create Post</h2>
-        <button
-          className="close-button"
-          onClick={() => {
-            const vscode = (window as any).acquireVsCodeApi();
-            vscode.postMessage({ type: "signOut" });
-          }}
-        >
-          ×
-        </button>
-      </div>
+      <h2>Create Post</h2>
       <div className="composer-content">
         <textarea
           className="post-textarea"
@@ -58,11 +104,18 @@ const App: React.FC = () => {
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
           rows={4}
+          aria-label="Post content"
         />
         <div className="composer-footer">
           <div className="char-count">
             <span
-              className={`count ${isOverLimit ? "over-limit" : remainingChars <= 20 ? "warning" : ""}`}
+              className={`count ${
+                isOverLimit
+                  ? "over-limit"
+                  : remainingChars <= 20
+                    ? "warning"
+                    : ""
+              }`}
             >
               {remainingChars}
             </span>
@@ -80,4 +133,7 @@ const App: React.FC = () => {
   );
 };
 
-ReactDOM.render(<App />, document.getElementById("app"));
+if (appRoot) {
+  const root = createRoot(appRoot);
+  root.render(<App />);
+}
