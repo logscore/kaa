@@ -5,8 +5,6 @@ import axios from "axios";
 import { setPendingAuthResolver } from "../extension";
 import crypto from "crypto";
 
-// Placeholders for OAuth 2.0 credentials
-const OAUTH_CLIENT_ID = "aTREZFZuR3VyeEl0dXpwTTBXb1I6MTpjaQ";
 const OAUTH_REDIRECT_URI = "vscode://logscore.kaa/callback";
 const OAUTH_SCOPES =
   "tweet.read tweet.write users.read follows.read follows.write offline.access";
@@ -24,7 +22,7 @@ function base64URLEncode(buffer: Buffer) {
 function generatePKCE() {
   const codeVerifier = base64URLEncode(crypto.randomBytes(32));
   const codeChallenge = base64URLEncode(
-    crypto.createHash("sha256").update(codeVerifier).digest(),
+    crypto.createHash("sha256").update(codeVerifier).digest()
   );
   return { codeVerifier, codeChallenge };
 }
@@ -43,22 +41,29 @@ export class AuthService {
   /**
    * Start OAuth 2.0 sign-in flow
    */
-  async signIn(): Promise<XUser> {
-    // 1. Generate PKCE code verifier/challenge
+  async signIn(): Promise<XUser | undefined> {
+    const OAUTH_CLIENT_ID = await this.context.secrets.get("KaaOauthClientId");
+
+    if (!OAUTH_CLIENT_ID) {
+      throw new Error("Client ID not set when attempting to sign in.");
+    }
+
     const { codeVerifier, codeChallenge } = generatePKCE();
     this.lastCodeVerifier = codeVerifier;
     const state = Math.random().toString(36).substring(2);
 
-    // 2. Construct authorization URL
-    const authUrl = `${OAUTH_AUTHORIZE_URL}?response_type=code&client_id=${encodeURIComponent(OAUTH_CLIENT_ID)}&redirect_uri=${encodeURIComponent(OAUTH_REDIRECT_URI)}&scope=${encodeURIComponent(OAUTH_SCOPES)}&state=${state}&code_challenge=${codeChallenge}&code_challenge_method=S256`;
+    const authUrl = `${OAUTH_AUTHORIZE_URL}?response_type=code&client_id=${encodeURIComponent(
+      OAUTH_CLIENT_ID
+    )}&redirect_uri=${encodeURIComponent(
+      OAUTH_REDIRECT_URI
+    )}&scope=${encodeURIComponent(
+      OAUTH_SCOPES
+    )}&state=${state}&code_challenge=${codeChallenge}&code_challenge_method=S256`;
 
-    // 3. Open browser for user to authenticate
     vscode.env.openExternal(vscode.Uri.parse(authUrl));
 
-    // 4. Wait for redirect with code
     const code = await this.waitForAuthCode();
 
-    // 5. Exchange code for access/refresh token
     let tokenResponse;
     try {
       tokenResponse = await axios.post(
@@ -74,48 +79,33 @@ export class AuthService {
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
           },
-        },
+        }
       );
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        // Log the full error response to the VSCode debug console
-        console.error("OAuth token exchange error:", {
-          message: error.message,
-          response: error.response?.data,
-          status: error.response?.status,
-          headers: error.response?.headers,
-          config: error.config,
-        });
-        vscode.window.showErrorMessage(
-          `Sign in failed: ${error.message} (status: ${error.response?.status})\n${JSON.stringify(error.response?.data)}`,
-        );
-      } else {
-        console.error("Unknown error during OAuth token exchange:", error);
-        vscode.window.showErrorMessage(`Sign in failed: ${error}`);
-      }
+      console.error("Unknown error during OAuth token exchange:", error);
+      vscode.window.showErrorMessage(`Sign in failed: ${error}`);
+
       throw error;
     }
 
     const { access_token, refresh_token } = tokenResponse.data;
 
-    // 6. Store tokens securely
     await this.context.secrets.store(
       AuthService.ACCESS_TOKEN_SECRET,
-      access_token,
+      access_token
     );
     if (refresh_token) {
       await this.context.secrets.store(
         AuthService.REFRESH_TOKEN_SECRET,
-        refresh_token,
+        refresh_token
       );
     }
 
-    // 7. Fetch user info using access token
     const apiService = new XApiService(access_token);
     const user = await apiService.getMe();
     await this.context.secrets.store(
       AuthService.USER_SECRET,
-      JSON.stringify(user),
+      JSON.stringify(user)
     );
     return user;
   }
@@ -128,7 +118,7 @@ export class AuthService {
       setPendingAuthResolver((code: string) => {
         resolve(code);
       });
-      // Optionally, add a timeout to reject if not received in time
+      // Add a timeout to reject if not received in time
     });
   }
 
@@ -152,7 +142,7 @@ export class AuthService {
   async getAuthenticationState(): Promise<AuthenticationState> {
     try {
       const accessToken = await this.context.secrets.get(
-        AuthService.ACCESS_TOKEN_SECRET,
+        AuthService.ACCESS_TOKEN_SECRET
       );
       const userJson = await this.context.secrets.get(AuthService.USER_SECRET);
       if (!accessToken || !userJson) {

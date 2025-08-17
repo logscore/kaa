@@ -1,9 +1,5 @@
-import axios, { AxiosInstance} from "axios";
-import {
-  XUser,
-  CreatePostRequest,
-  CreatePostResponse,
-} from "../types";
+import axios, { AxiosInstance } from "axios";
+import { XUser, CreatePostRequest, CreatePostResponse } from "../types";
 
 /**
  * XApiService handles interactions with the X API.
@@ -28,7 +24,6 @@ export class XApiService {
         "Content-Type": "application/json",
       },
     });
-
   }
 
   /**

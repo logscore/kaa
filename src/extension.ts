@@ -18,7 +18,6 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
     this._authService = authService;
   }
 
-  // Method to refresh the webview
   public refreshWebview() {
     if (this._view) {
       this._view.webview.postMessage({ type: "refresh" });
@@ -28,7 +27,7 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
   resolveWebviewView(
     webviewView: vscode.WebviewView,
     _context: vscode.WebviewViewResolveContext,
-    _token: vscode.CancellationToken,
+    _token: vscode.CancellationToken
   ) {
     this._view = webviewView;
     webviewView.webview.options = {
@@ -40,7 +39,7 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
     };
     const webviewContent = getWebviewContent(
       webviewView.webview,
-      this._context.extensionUri,
+      this._context.extensionUri
     );
     webviewView.webview.html = webviewContent;
     webviewView.webview.onDidReceiveMessage(async (message) => {
@@ -48,7 +47,7 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
         await handleWebviewMessage(
           message,
           webviewView.webview,
-          this._authService,
+          this._authService
         );
       } catch (error) {
         console.error("Error handling webview message:", error);
@@ -63,47 +62,40 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
 
 export function activate(context: vscode.ExtensionContext) {
   try {
-    // Initialize services
     const authService = new AuthService(context);
 
-    // Function to update authentication context
     const updateAuthContext = async () => {
       const isAuthenticated = await authService.isAuthenticated();
       vscode.commands.executeCommand(
         "setContext",
         "kaa.isAuthenticated",
-        isAuthenticated,
+        isAuthenticated
       );
     };
 
-    // Register sidebar view provider FIRST
     const kaaSidebarProvider = new KaaSidebarViewProvider(context, authService);
     context.subscriptions.push(
       vscode.window.registerWebviewViewProvider(
         KaaSidebarViewProvider.viewType,
-        kaaSidebarProvider,
-      ),
+        kaaSidebarProvider
+      )
     );
 
-    // Set initial authentication context
     updateAuthContext();
 
-    // Register commands
     const signInCommand = vscode.commands.registerCommand(
       "logscore.kaa.signIn",
       async () => {
         try {
-          // Check if already authenticated
           const isAuthenticated = await authService.isAuthenticated();
           if (isAuthenticated) {
             const user = await authService.getCurrentUser();
             vscode.window.showInformationMessage(
-              `Already signed in as @${user?.username}. Use "Kaa: Sign Out" to sign out first.`,
+              `Already signed in as @${user?.username}. Use "Kaa: Sign Out" to sign out first.`
             );
             return;
           }
 
-          // Start OAuth 2.0 sign-in flow
           await vscode.window.withProgress(
             {
               location: vscode.ProgressLocation.Notification,
@@ -116,9 +108,8 @@ export function activate(context: vscode.ExtensionContext) {
                 const user = await authService.signIn();
                 progress.report({ increment: 100 });
                 vscode.window.showInformationMessage(
-                  `Successfully signed in as @${user.username}!`,
+                  `Successfully signed in as @${user?.username}!`
                 );
-                // Update authentication context and refresh webview
                 await updateAuthContext();
                 kaaSidebarProvider.refreshWebview();
                 vscode.commands.executeCommand("logscore.kaa.createPost");
@@ -126,48 +117,45 @@ export function activate(context: vscode.ExtensionContext) {
                 const errorMessage =
                   error instanceof Error ? error.message : "Failed to sign in";
                 vscode.window.showErrorMessage(
-                  `Sign in failed: ${errorMessage}`,
+                  `Sign in failed: ${errorMessage}`
                 );
               }
-            },
+            }
           );
         } catch (error) {
           console.error("Error in sign in command:", error);
           vscode.window.showErrorMessage(
-            "An unexpected error occurred during sign in.",
+            "An unexpected error occurred during sign in."
           );
         }
-      },
+      }
     );
 
     const createPostCommand = vscode.commands.registerCommand(
       "logscore.kaa.createPost",
       async () => {
-        // Instead of opening a new panel, reveal the sidebar view
         try {
-          // Check authentication
           const isAuthenticated = await authService.isAuthenticated();
           if (!isAuthenticated) {
             const signIn = "Sign In";
             const result = await vscode.window.showErrorMessage(
               "You need to sign in to X first.",
-              signIn,
+              signIn
             );
             if (result === signIn) {
               vscode.commands.executeCommand("logscore.kaa.signIn");
             }
             return;
           }
-          // Reveal the Kaa sidebar view
           await vscode.commands.executeCommand(
-            "workbench.view.extension.kaaSidebar",
+            "workbench.view.extension.kaaSidebar"
           );
           await vscode.commands.executeCommand("kaaView.focus");
         } catch (error) {
           console.error("Error revealing Kaa sidebar view:", error);
           vscode.window.showErrorMessage("Failed to open Kaa sidebar view.");
         }
-      },
+      }
     );
 
     const signOutCommand = vscode.commands.registerCommand(
@@ -177,7 +165,7 @@ export function activate(context: vscode.ExtensionContext) {
           const isAuthenticated = await authService.isAuthenticated();
           if (!isAuthenticated) {
             vscode.window.showInformationMessage(
-              "You are not currently signed in.",
+              "You are not currently signed in."
             );
             return;
           }
@@ -187,66 +175,159 @@ export function activate(context: vscode.ExtensionContext) {
           const result = await vscode.window.showWarningMessage(
             `Are you sure you want to sign out of @${user?.username}?`,
             { modal: true },
-            confirm,
+            confirm
           );
 
           if (result === confirm) {
             await authService.signOut();
             vscode.window.showInformationMessage("Successfully signed out.");
-            // Update authentication context and refresh webview
             await updateAuthContext();
             kaaSidebarProvider.refreshWebview();
           }
         } catch (error) {
           console.error("Error in sign out command:", error);
           vscode.window.showErrorMessage(
-            "Failed to sign out. Please try again.",
+            "Failed to sign out. Please try again."
           );
         }
-      },
+      }
     );
 
-    // Add commands to subscriptions
+    const addClientIdCommand = vscode.commands.registerCommand(
+      "logscore.kaa.addClientId",
+      async () => {
+        try {
+          if (await context.secrets.get("KaaOauthClientId")) {
+            vscode.window.showInformationMessage(
+              'Client ID already set. If you mean to rotate the ID, use the "Kaa: Rotate Client ID" command.'
+            );
+            return;
+          }
+          const user_client_id = await vscode.window.showInputBox({
+            placeHolder: "Add Client ID",
+            prompt: "Enter your OAuth Client ID",
+            validateInput: (value) => {
+              if (!value.trim()) {
+                return "Client ID cannot be empty.";
+              }
+              return null;
+            },
+          });
+          if (!user_client_id) {
+            vscode.window.showInformationMessage("Client ID input cancelled.");
+            return;
+          }
+          await context.secrets.store(
+            "KaaOauthClientId",
+            user_client_id.trim()
+          );
+          const client_id = await context.secrets.get("KaaOauthClientId");
+          if (client_id) {
+            vscode.window.showInformationMessage(
+              "Client ID added: ",
+              client_id
+            );
+          } else {
+            vscode.window.showInformationMessage("Client ID failed to add");
+          }
+        } catch (error) {
+          console.error("Error adding client ID:", error);
+          vscode.window.showErrorMessage("Failed to add client ID.");
+          return;
+        }
+      }
+    );
+
+    const rotateClientId = vscode.commands.registerCommand(
+      "logscore.kaa.rotateClientId",
+      async () => {
+        const old_client_id = await context.secrets.get("KaaOauthClientId");
+        if (!old_client_id) {
+          vscode.window.showInformationMessage(
+            'Client ID is not set.\nPlease run the "Kaa: Add Client ID" command to set the client ID.'
+          );
+          return;
+        }
+
+        try {
+          const user_client_id = await vscode.window.showInputBox({
+            placeHolder: "Rotate Client ID",
+            prompt: "Enter your new OAuth Client ID",
+            validateInput: (value) => {
+              if (!value.trim()) {
+                return "Client ID cannot be empty.";
+              }
+              return null;
+            },
+          });
+
+          if (!user_client_id) {
+            vscode.window.showInformationMessage("Client ID input cancelled.");
+            return;
+          } else if (user_client_id.trim() === old_client_id) {
+            vscode.window.showInformationMessage(
+              "New client ID cannot match the old client ID"
+            );
+            return;
+          }
+
+          await context.secrets.delete("KaaOauthClientId");
+          await context.secrets.store(
+            "KaaOauthClientId",
+            user_client_id.trim()
+          );
+
+          vscode.window.showInformationMessage(
+            "Client ID rotated successfully"
+          );
+        } catch (error) {
+          console.error("Error rotating client ID:", error);
+          vscode.window.showErrorMessage("Failed to rotate client ID.");
+          return;
+        }
+      }
+    );
+
     context.subscriptions.push(
       signInCommand,
       createPostCommand,
       signOutCommand,
+      addClientIdCommand,
+      rotateClientId
     );
+
     context.subscriptions.push(
       vscode.window.registerUriHandler({
         handleUri: (uri: vscode.Uri) => {
-          // Example: vscode://logscore.kaa/callback?code=...&state=...
           const params = new URLSearchParams(uri.query);
           const code = params.get("code");
-          // Optionally, validate state here
           if (code && pendingAuthResolve) {
             pendingAuthResolve(code);
             pendingAuthResolve = null;
           }
-          // Ensure nothing is returned
         },
-      }),
+      })
     );
   } catch (error) {
     console.error("Error in activate function:", error);
     vscode.window.showErrorMessage(
-      "Failed to initialize Kaa Extension. Please check the debug console.",
+      "Failed to initialize Kaa Extension. Please check the debug console."
     );
   }
 }
 
 function getWebviewContent(
   webview: vscode.Webview,
-  extensionUri: vscode.Uri,
+  extensionUri: vscode.Uri
 ): string {
   const scriptUri = webview.asWebviewUri(
-    vscode.Uri.joinPath(extensionUri, "out", "webview", "index.js"),
+    vscode.Uri.joinPath(extensionUri, "out", "webview", "index.js")
   );
   const styleUri = webview.asWebviewUri(
-    vscode.Uri.joinPath(extensionUri, "out", "webview", "styles.css"),
+    vscode.Uri.joinPath(extensionUri, "out", "webview", "styles.css")
   );
   const logoUri = webview.asWebviewUri(
-    vscode.Uri.joinPath(extensionUri, "media", "logo.svg"),
+    vscode.Uri.joinPath(extensionUri, "media", "logo.svg")
   );
 
   return `<!DOCTYPE html>
@@ -267,7 +348,7 @@ function getWebviewContent(
 async function handleWebviewMessage(
   message: any,
   webview: vscode.Webview,
-  authService: AuthService,
+  authService: AuthService
 ): Promise<void> {
   switch (message.type) {
     case "createPost":
@@ -290,7 +371,7 @@ async function handleWebviewMessage(
 async function handleCreatePost(
   payload: { text: string; media?: string },
   webview: vscode.Webview,
-  authService: AuthService,
+  authService: AuthService
 ): Promise<void> {
   try {
     const accessToken = await authService.getAccessToken();
@@ -320,7 +401,7 @@ async function handleCreatePost(
 
 async function handleSignOut(
   webview: vscode.Webview,
-  authService: AuthService,
+  authService: AuthService
 ): Promise<void> {
   try {
     await authService.signOut();
@@ -340,7 +421,7 @@ async function handleSignOut(
 
 async function handleGetAuthState(
   webview: vscode.Webview,
-  authService: AuthService,
+  authService: AuthService
 ): Promise<void> {
   try {
     const authState = await authService.getAuthenticationState();

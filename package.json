@@ -34,21 +34,47 @@
         "title": "Sign Out",
         "category": "Kaa",
         "icon": "$(sign-out)"
+      },
+      {
+        "command": "logscore.kaa.addClientId",
+        "title": "Add Client ID",
+        "category": "Kaa"
+      },
+      {
+        "command": "logscore.kaa.rotateClientId",
+        "title": "Rotate Client ID",
+        "category": "Kaa"
       }
     ],
     "menus": {
       "commandPalette": [
         {
           "command": "logscore.kaa.signIn",
+          "title": "Sign In",
+          "category": "Kaa",
           "when": "!kaa.isAuthenticated"
         },
         {
           "command": "logscore.kaa.createPost",
+          "title": "Create Post",
+          "category": "Kaa",
           "when": "kaa.isAuthenticated"
         },
         {
           "command": "logscore.kaa.signOut",
+          "title": "Sign Out",
+          "category": "Kaa",
           "when": "kaa.isAuthenticated"
+        },
+        {
+          "command": "logscore.kaa.addClientId",
+          "title": "Add Client ID",
+          "category": "Kaa"
+        },
+        {
+          "command": "logscore.kaa.rotateClientId",
+          "title": "Add Client ID",
+          "category": "Kaa"
         }
       ],
       "view/title": [

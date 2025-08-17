@@ -21,13 +21,12 @@ const App: React.FC = () => {
   const isOverLimit = remainingChars < 0;
   const isEmpty = text.trim().length === 0;
 
-  // Get authentication state from VS Code
   const getAuthState = () => {
     vscode.postMessage({ type: "getAuthState" });
   };
 
   useEffect(() => {
-    getAuthState(); // initial load
+    getAuthState();
 
     const handleMessage = (event: MessageEvent) => {
       const message = event.data;
@@ -36,13 +35,13 @@ const App: React.FC = () => {
           setIsAuthenticated(message.payload.isAuthenticated);
           break;
         case "postCreated":
-          setText(""); // Clear text on successful post
+          setText("");
           break;
         case "postError":
-          alert(message.error); // Show error to user
+          alert(message.error);
           break;
         case "refresh":
-          getAuthState(); // Refresh auth state
+          getAuthState();
           break;
       }
     };
@@ -72,7 +71,6 @@ const App: React.FC = () => {
       handlePost();
     }
   };
-
 
   if (!isAuthenticated) {
     return (
@@ -132,15 +130,17 @@ const App: React.FC = () => {
                 isOverLimit
                   ? "over-limit"
                   : remainingChars <= 20
-                    ? "warning"
-                    : ""
+                  ? "warning"
+                  : ""
               }`}
             >
               {remainingChars}
             </span>
           </div>
           <button
-            className={`post-button ${isEmpty || isOverLimit ? "disabled" : ""}`}
+            className={`post-button ${
+              isEmpty || isOverLimit ? "disabled" : ""
+            }`}
             onClick={handlePost}
             disabled={isEmpty || isOverLimit}
           >
