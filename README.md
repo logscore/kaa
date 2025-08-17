@@ -22,14 +22,18 @@ Before using this extension, you'll need:
 
 1. Clone this repository or download the extension
 2. Install dependencies:
+
    ```bash
-   npm install
+   bun install
    ```
+
 3. Build the extension:
+
    ```bash
-   npm run compile
-   npm run webview
+   bun run compile
+   bun run webview
    ```
+
 4. Press `F5` in VS Code to run the extension in a new Extension Development Host window
 
 ## Setup
@@ -85,7 +89,7 @@ The interface includes a character counter that:
 
 ### Project Structure
 
-```
+```bash
 src/
 ├── extension.ts          # Main extension entry point
 ├── services/            # Business logic services
@@ -106,19 +110,19 @@ src/
 
 ```bash
 # Compile TypeScript
-npm run compile
+bun run compile
 
 # Build webview bundle
-npm run webview
+bun run webview
 
 # Watch mode for development
-npm run webview-watch
+bun run webview-watch
 ```
 
 ### Testing
 
 ```bash
-npm run test
+bun run test
 ```
 
 ## Troubleshooting

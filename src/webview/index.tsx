@@ -3,12 +3,6 @@ import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
-interface UserProfile {
-  username: string;
-  name: string;
-  profile_image_url?: string;
-}
-
 interface VsCodeApi {
   postMessage: (message: any) => void;
 }
@@ -21,13 +15,11 @@ const logoUri = appRoot?.dataset.logoUri || "";
 const App: React.FC = () => {
   const [text, setText] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [image, setImage] = useState<string | null>(null);
 
   const maxChars = 280;
   const remainingChars = maxChars - text.length;
   const isOverLimit = remainingChars < 0;
   const isEmpty = text.trim().length === 0;
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Get authentication state from VS Code
   const getAuthState = () => {
@@ -66,7 +58,6 @@ const App: React.FC = () => {
       type: "createPost",
       payload: {
         text: text.trim(),
-        media: image || undefined,
       },
     });
   };

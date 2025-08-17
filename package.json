@@ -93,16 +93,16 @@
     ]
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "vscode:prepublish": "bun run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "pretest": "npm run compile && npm run lint",
-    "lint": "eslint src",
+    "pretest": "bun run compile && bun run lint",
+    "lint": "oxlint",
     "test": "vscode-test",
     "webview": "webpack --mode development",
     "webview-watch": "webpack --mode development --watch",
-    "dev": "npm run compile && npm run webview",
-    "build": "npm run compile && npm run webview"
+    "dev": "bun run compile && bun run webview",
+    "build": "bun run compile && bun run webview"
   },
   "dependencies": {
     "axios": "^1.7.2",
@@ -113,14 +113,12 @@
     "@types/node": "22.x",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
-    "@types/vscode": "^1.103.0",
-    "@typescript-eslint/eslint-plugin": "^8.39.0",
-    "@typescript-eslint/parser": "^8.39.0",
+    "@types/vscode": "^1.100.0",
     "@vscode/test-cli": "^0.0.11",
     "css-loader": "^6.8.1",
-    "eslint": "^9.32.0",
     "knip": "^5.62.0",
     "mini-css-extract-plugin": "^2.9.4",
+    "oxlint": "^1.11.2",
     "ts-loader": "^9.5.1",
     "typescript": "^5.9.2",
     "webpack": "^5.89.0",

@@ -4,20 +4,20 @@ Get the Kaatension running in under 5 minutes!
 
 ## Prerequisites
 
-- Node.js 18+ and npm
-- VS Code 1.103.0+
-- X Developer Account with API key
+- Bun
+- VS Code 1.100.0+
+- X Developer Account with Client ID
 
 ## 1. Install Dependencies
 
 ```bash
-npm install
+bun install
 ```
 
 ## 2. Build the Extension
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 ## 3. Run in Development Mode
@@ -40,7 +40,7 @@ npm run dev
 
 ## Project Structure
 
-```
+```bash
 src/
 ├── extension.ts          # Main extension logic
 ├── services/            # Business logic
@@ -51,12 +51,12 @@ src/
 ## Development Commands
 
 ```bash
-npm run compile          # Compile TypeScript
-npm run webview          # Build webview bundle
-npm run webview-watch    # Watch mode for webview
-npm run dev              # Full build (compile + webview)
-npm run lint             # Run ESLint
-npm test                 # Run tests
+bun run compile          # Compile TypeScript
+bun run webview          # Build webview bundle
+bun run webview-watch    # Watch mode for webview
+bun run dev              # Full build (compile + webview)
+bun run lint             # Run ESLint
+bun test                 # Run tests
 ```
 
 ## Need Help?

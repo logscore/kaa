@@ -27,7 +27,7 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
 
   resolveWebviewView(
     webviewView: vscode.WebviewView,
-    context: vscode.WebviewViewResolveContext,
+    _context: vscode.WebviewViewResolveContext,
     _token: vscode.CancellationToken,
   ) {
     this._view = webviewView;
@@ -49,7 +49,6 @@ class KaaSidebarViewProvider implements vscode.WebviewViewProvider {
           message,
           webviewView.webview,
           this._authService,
-          this,
         );
       } catch (error) {
         console.error("Error handling webview message:", error);
@@ -269,14 +268,13 @@ async function handleWebviewMessage(
   message: any,
   webview: vscode.Webview,
   authService: AuthService,
-  provider?: KaaSidebarViewProvider,
 ): Promise<void> {
   switch (message.type) {
     case "createPost":
       await handleCreatePost(message.payload, webview, authService);
       break;
     case "signOut":
-      await handleSignOut(webview, authService, provider);
+      await handleSignOut(webview, authService);
       break;
     case "getAuthState":
       await handleGetAuthState(webview, authService);
@@ -323,7 +321,6 @@ async function handleCreatePost(
 async function handleSignOut(
   webview: vscode.Webview,
   authService: AuthService,
-  provider?: KaaSidebarViewProvider,
 ): Promise<void> {
   try {
     await authService.signOut();

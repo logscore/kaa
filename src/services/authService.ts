@@ -56,7 +56,7 @@ export class AuthService {
     vscode.env.openExternal(vscode.Uri.parse(authUrl));
 
     // 4. Wait for redirect with code
-    const code = await this.waitForAuthCode(state);
+    const code = await this.waitForAuthCode();
 
     // 5. Exchange code for access/refresh token
     let tokenResponse;
@@ -123,8 +123,8 @@ export class AuthService {
   /**
    * Wait for the OAuth code via VSCode URI handler
    */
-  private async waitForAuthCode(state: string): Promise<string> {
-    return new Promise((resolve, reject) => {
+  private async waitForAuthCode(): Promise<string> {
+    return new Promise((resolve) => {
       setPendingAuthResolver((code: string) => {
         resolve(code);
       });

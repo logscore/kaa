@@ -1,11 +1,8 @@
-import axios, { AxiosInstance, AxiosResponse } from "axios";
-import FormData from "form-data";
-import fs from "fs";
+import axios, { AxiosInstance} from "axios";
 import {
   XUser,
   CreatePostRequest,
   CreatePostResponse,
-  XApiError,
 } from "../types";
 
 /**

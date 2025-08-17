@@ -18,14 +18,6 @@ export interface CreatePostResponse {
   };
 }
 
-export interface XApiError {
-  errors: Array<{
-    code: number;
-    message: string;
-    details?: any;
-  }>;
-}
-
 export interface AuthenticationState {
   isAuthenticated: boolean;
   user?: XUser;
