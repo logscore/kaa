@@ -1,5 +1,3 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 import * as vscode from "vscode";
 import { AuthService } from "./services/authService";
 
@@ -238,10 +236,6 @@ export function activate(context: vscode.ExtensionContext) {
   }
 }
 
-export function deactivate() {
-  // Clean up if needed
-}
-
 function getWebviewContent(
   webview: vscode.Webview,
   extensionUri: vscode.Uri,
@@ -296,7 +290,7 @@ async function handleWebviewMessage(
 }
 
 async function handleCreatePost(
-  payload: { text: string },
+  payload: { text: string; media?: string },
   webview: vscode.Webview,
   authService: AuthService,
 ): Promise<void> {
@@ -305,10 +299,12 @@ async function handleCreatePost(
     if (!accessToken) {
       throw new Error("Not authenticated. Please sign in first.");
     }
-    // Import the API service dynamically to avoid circular dependencies
+
     const { XApiService } = await import("./services/xApiService.js");
     const apiService = new XApiService(accessToken);
+
     const response = await apiService.createPost(payload.text);
+
     webview.postMessage({
       type: "postCreated",
       payload: response,

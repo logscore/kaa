@@ -1,4 +1,6 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
+import FormData from "form-data";
+import fs from "fs";
 import {
   XUser,
   CreatePostRequest,
@@ -6,12 +8,22 @@ import {
   XApiError,
 } from "../types";
 
+/**
+ * XApiService handles interactions with the X API.
+ * It requires an access token for authentication.
+ */
+
 export class XApiService {
   private api: AxiosInstance;
   private accessToken: string;
 
   constructor(accessToken: string) {
     this.accessToken = accessToken;
+
+    if (!this.accessToken) {
+      throw new Error("Access token is required to initialize XApiService.");
+    }
+
     this.api = axios.create({
       baseURL: "https://api.x.com",
       headers: {
@@ -20,19 +32,6 @@ export class XApiService {
       },
     });
 
-    // Add response interceptor for error handling
-    this.api.interceptors.response.use(
-      (response: AxiosResponse) => response,
-      (error) => {
-        if (error.response?.data) {
-          const apiError = error.response.data as XApiError;
-          if (apiError.errors && apiError.errors.length > 0) {
-            throw new Error(apiError.errors[0].message);
-          }
-        }
-        throw error;
-      },
-    );
   }
 
   /**

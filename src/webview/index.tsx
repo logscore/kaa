@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
@@ -19,13 +20,14 @@ const logoUri = appRoot?.dataset.logoUri || "";
 
 const App: React.FC = () => {
   const [text, setText] = useState("");
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [image, setImage] = useState<string | null>(null);
 
   const maxChars = 280;
   const remainingChars = maxChars - text.length;
   const isOverLimit = remainingChars < 0;
   const isEmpty = text.trim().length === 0;
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Get authentication state from VS Code
   const getAuthState = () => {
@@ -40,7 +42,6 @@ const App: React.FC = () => {
       switch (message.type) {
         case "authState":
           setIsAuthenticated(message.payload.isAuthenticated);
-          setUserProfile(message.payload.user);
           break;
         case "postCreated":
           setText(""); // Clear text on successful post
@@ -63,7 +64,10 @@ const App: React.FC = () => {
 
     vscode.postMessage({
       type: "createPost",
-      payload: { text: text.trim() },
+      payload: {
+        text: text.trim(),
+        media: image || undefined,
+      },
     });
   };
 
@@ -77,6 +81,7 @@ const App: React.FC = () => {
       handlePost();
     }
   };
+
 
   if (!isAuthenticated) {
     return (
@@ -106,7 +111,30 @@ const App: React.FC = () => {
           rows={4}
           aria-label="Post content"
         />
+        {/* {image && (
+          <div className="image-preview">
+            <img src={image} alt="Preview" />
+            <button className="remove-image-button" onClick={handleRemoveImage}>
+              X
+            </button>
+          </div>
+        )} */}
         <div className="composer-footer">
+          {/* <div className="actions">
+            <input
+              type="file"
+              ref={fileInputRef}
+              style={{ display: "none" }}
+              onChange={handleFileChange}
+              accept="image/*"
+            ></input>
+            <button
+              className="attach-button"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Attach
+            </button>
+          </div> */}
           <div className="char-count">
             <span
               className={`count ${
