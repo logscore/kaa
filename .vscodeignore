@@ -9,3 +9,58 @@ vsc-extension-quickstart.md
 **/*.map
 **/*.ts
 **/.vscode-test.*
+TODO.md
+
+# Source TypeScript files
+src/**
+*.ts
+!*.d.ts
+
+# Build and config files
+tsconfig.json
+tsconfig.*.json
+webpack.config.js
+.eslintrc.*
+.prettierrc*
+rollup.config.js
+vite.config.js
+
+# Development dependencies and tools
+
+.vscode/**
+.vscode-test/**
+.nyc_output/
+coverage/
+
+# Git and GitHub
+.git
+.gitignore
+.gitattributes
+.github/
+
+# Test files
+test/**
+src/test/**
+**/*.test.ts
+**/*.test.js
+**/*.spec.ts
+**/*.spec.js
+
+# Documentation (keep README.md for marketplace)
+docs/
+screenshots/
+*.md
+!README.md
+!CHANGELOG.md
+
+# Logs and temporary files
+*.log
+.DS_Store
+*.vsix
+
+# Environment files
+.env*
+
+# Only include compiled output
+!out/**
+!dist/**

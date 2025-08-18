@@ -17,8 +17,10 @@ const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const maxChars = 280;
+  const longPostLimit = 25000;
   const remainingChars = maxChars - text.length;
   const isOverLimit = remainingChars < 0;
+  const isOverLongPostLimit = longPostLimit - text.length < 0;
   const isEmpty = text.trim().length === 0;
 
   const getAuthState = () => {
@@ -51,7 +53,7 @@ const App: React.FC = () => {
   }, []);
 
   const handlePost = () => {
-    if (isEmpty || isOverLimit) return;
+    if (isEmpty || isOverLongPostLimit) return;
 
     vscode.postMessage({
       type: "createPost",
@@ -130,8 +132,8 @@ const App: React.FC = () => {
                 isOverLimit
                   ? "over-limit"
                   : remainingChars <= 20
-                  ? "warning"
-                  : ""
+                    ? "warning"
+                    : ""
               }`}
             >
               {remainingChars}

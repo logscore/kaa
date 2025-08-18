@@ -22,15 +22,15 @@ function base64URLEncode(buffer: Buffer) {
 function generatePKCE() {
   const codeVerifier = base64URLEncode(crypto.randomBytes(32));
   const codeChallenge = base64URLEncode(
-    crypto.createHash("sha256").update(codeVerifier).digest()
+    crypto.createHash("sha256").update(codeVerifier).digest(),
   );
   return { codeVerifier, codeChallenge };
 }
 
 export class AuthService {
-  private static readonly ACCESS_TOKEN_SECRET = "kaa.accessToken";
-  private static readonly REFRESH_TOKEN_SECRET = "kaa.refreshToken";
-  private static readonly USER_SECRET = "kaa.user";
+  private static readonly ACCESS_TOKEN_SECRET = "logscore.kaa.accessToken";
+  private static readonly REFRESH_TOKEN_SECRET = "logscore.kaa.refreshToken";
+  private static readonly USER_SECRET = "logscore.kaa.user";
   private context: vscode.ExtensionContext;
   private lastCodeVerifier: string | undefined;
 
@@ -53,11 +53,11 @@ export class AuthService {
     const state = Math.random().toString(36).substring(2);
 
     const authUrl = `${OAUTH_AUTHORIZE_URL}?response_type=code&client_id=${encodeURIComponent(
-      OAUTH_CLIENT_ID
+      OAUTH_CLIENT_ID,
     )}&redirect_uri=${encodeURIComponent(
-      OAUTH_REDIRECT_URI
+      OAUTH_REDIRECT_URI,
     )}&scope=${encodeURIComponent(
-      OAUTH_SCOPES
+      OAUTH_SCOPES,
     )}&state=${state}&code_challenge=${codeChallenge}&code_challenge_method=S256`;
 
     vscode.env.openExternal(vscode.Uri.parse(authUrl));
@@ -79,7 +79,7 @@ export class AuthService {
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
           },
-        }
+        },
       );
     } catch (error) {
       console.error("Unknown error during OAuth token exchange:", error);
@@ -92,12 +92,12 @@ export class AuthService {
 
     await this.context.secrets.store(
       AuthService.ACCESS_TOKEN_SECRET,
-      access_token
+      access_token,
     );
     if (refresh_token) {
       await this.context.secrets.store(
         AuthService.REFRESH_TOKEN_SECRET,
-        refresh_token
+        refresh_token,
       );
     }
 
@@ -105,7 +105,7 @@ export class AuthService {
     const user = await apiService.getMe();
     await this.context.secrets.store(
       AuthService.USER_SECRET,
-      JSON.stringify(user)
+      JSON.stringify(user),
     );
     return user;
   }
@@ -142,7 +142,7 @@ export class AuthService {
   async getAuthenticationState(): Promise<AuthenticationState> {
     try {
       const accessToken = await this.context.secrets.get(
-        AuthService.ACCESS_TOKEN_SECRET
+        AuthService.ACCESS_TOKEN_SECRET,
       );
       const userJson = await this.context.secrets.get(AuthService.USER_SECRET);
       if (!accessToken || !userJson) {
