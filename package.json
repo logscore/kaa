@@ -1,9 +1,9 @@
 {
   "name": "kaa",
-  "displayName": "Kaa- Yapping in the IDE",
+  "displayName": "Kaa - Yapping in the IDE",
   "description": "X in your IDE so you can yap and ship at the same time",
   "icon": "./media/logo.png",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "logscore",
   "license": "MIT",
   "repository": {
@@ -81,7 +81,7 @@
       "view/title": [
         {
           "command": "logscore.kaa.signIn",
-          "when": "!kaa.isAuthenticated",
+          "when": "!logscore.kaa.isAuthenticated",
           "group": "navigation",
           "icon": "$(sign-in)"
         },

@@ -34,9 +34,9 @@ bun run dev
 
 ## Commands Available
 
-- `kaa.signIn` - Authenticate with X API
-- `kaa.createPost` - Open post creation interface
-- `kaa.signOut` - Clear stored credentials
+- `logscore.kaa.signIn` - Authenticate with X API
+- `logscore.kaa.createPost` - Open post creation interface
+- `logscore.kaa.signOut` - Clear stored credentials
 
 ## Project Structure
 
